@@ -3,101 +3,406 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Project Museum</title>
+  <title>Pavneet Singh (@pavnxet): Developer Hub</title>
+  <meta name="description" content="Deployed web utilities, LLM API proxies, Chrome extensions, and local-first tools built by Pavneet Singh on GitHub." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-  <!-- ── Header ─────────────────────────────────────────── -->
-  <header class="site-header">
-    <div class="header-inner">
-      <div class="header-text">
-        <h1>🗂️ Project Museum</h1>
-        <p>Your deployed projects, all in one place</p>
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a class="wordmark" href="#top" aria-label="Pavneet Singh developer hub home">
+        <svg class="wordmark-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="4" />
+          <path d="M8 9h5a3 3 0 0 1 0 6H8V9Z" />
+        </svg>
+        <span>pavnxet</span>
+      </a>
+
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <circle cx="9" cy="9" r="5.5" />
+          <path d="m13.5 13.5 3.5 3.5" stroke-linecap="round" />
+        </svg>
+        <input type="text" id="searchInput" aria-label="Search repositories and bookmarks" placeholder="Search projects, languages, or tags…" autocomplete="off" />
+        <span class="search-kbd" aria-hidden="true">/</span>
       </div>
-      <button class="btn-primary" id="btnAdd">+ Add Project</button>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a class="nav-link" href="#featured">Featured</a>
+        <a class="nav-link" href="#index">Index</a>
+        <a class="nav-link" href="#timeline">Timeline</a>
+        <button type="button" class="btn btn--quiet" id="btnAdd">
+          <svg class="btn-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M8 3v10M3 8h10" stroke-linecap="round" />
+          </svg>
+          <span>Add bookmark</span>
+        </button>
+      </nav>
     </div>
   </header>
 
-  <!-- ── Search ─────────────────────────────────────────── -->
-  <div class="search-bar">
-    <div class="search-inner">
-      <svg class="search-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-        <path fill-rule="evenodd"
-          d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
-          clip-rule="evenodd" />
-      </svg>
-      <input type="text" id="searchInput" placeholder="Search by name, description or tag…" autocomplete="off" />
-    </div>
-  </div>
-
-  <!-- ── Project Grid ───────────────────────────────────── -->
-  <main class="main-content" id="mainContent">
-    <div id="projectsGrid" class="projects-grid"></div>
-    <div id="emptyState" class="empty-state">
-      <div class="empty-icon">🚀</div>
-      <h2>No projects yet</h2>
-      <p>Click <strong>+ Add Project</strong> to add your first project</p>
-    </div>
-  </main>
-
-  <!-- ── Modal backdrop ────────────────────────────────── -->
-  <div id="modalBackdrop" class="modal-backdrop" aria-hidden="true"></div>
-
-  <!-- ── Add / Edit Modal ──────────────────────────────── -->
-  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-content">
-
-      <div class="modal-header">
-        <h2 id="modalTitle">Add Project</h2>
-        <button class="btn-close" id="btnClose" aria-label="Close dialog">✕</button>
-      </div>
-
-      <form id="projectForm" novalidate>
-
-        <div class="form-group">
-          <label for="projectName">Project Name <span class="required">*</span></label>
-          <input type="text" id="projectName" placeholder="My Awesome Project" autocomplete="off" required />
-        </div>
-
-        <div class="form-group">
-          <label for="projectUrl">URL <span class="required">*</span></label>
-          <input type="url" id="projectUrl" placeholder="https://myproject.vercel.app" required />
-        </div>
-
-        <div class="form-group">
-          <label for="projectDesc">Description <span class="hint">(optional)</span></label>
-          <textarea id="projectDesc" placeholder="What does this project do?" rows="2"></textarea>
-        </div>
-
-        <div class="form-group">
-          <label for="projectTags">Tags <span class="hint">(comma-separated, optional)</span></label>
-          <input type="text" id="projectTags" placeholder="react, api, fullstack" autocomplete="off" />
-        </div>
-
-        <div class="form-group">
-          <label>Icon</label>
-          <div class="icon-row">
-            <div class="icon-preview" id="iconPreview">
-              <span class="icon-placeholder" id="iconPlaceholder" aria-hidden="true">🖼️</span>
-              <img id="previewImg" src="" alt="Icon preview" />
-            </div>
-            <div class="icon-controls">
-              <button type="button" class="btn-secondary" id="btnFetchIcon">🔍 Auto-fetch</button>
-              <label class="btn-secondary" for="iconUpload">📁 Upload image</label>
-              <input type="file" id="iconUpload" accept="image/*" hidden />
-              <button type="button" class="btn-secondary" id="btnClearIcon">✕ Clear</button>
-            </div>
+  <main id="top">
+    <section class="hero-corridor" aria-labelledby="hero-heading">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1 id="hero-heading">Software built by Pavneet Singh.</h1>
+          <p class="lead">Privacy-first browser extensions, LLM API proxies, and local-first tools.</p>
+          <span class="hero-identity">@pavnxet (reborn)</span>
+          <div class="hero-actions">
+            <a class="btn btn--primary btn--lg" href="#index">Browse index</a>
+            <a class="btn btn--quiet btn--lg" href="https://github.com/pavnxet" target="_blank" rel="noopener noreferrer">GitHub profile</a>
+            <a class="btn btn--quiet btn--lg" href="https://buymeacoffee.com/pavnxet" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
           </div>
         </div>
 
-        <div class="form-actions">
-          <button type="button" class="btn-ghost" id="btnCancel">Cancel</button>
-          <button type="submit" class="btn-primary" id="btnSave">Save Project</button>
+        <aside class="telemetry-panel" aria-label="GitHub account telemetry">
+          <div class="telemetry-head">
+            <span class="telemetry-source">github.com/pavnxet</span>
+            <span class="sync-chip" id="syncStatus" role="status">Verified snapshot</span>
+          </div>
+
+          <div class="telemetry-hero-stat">
+            <span class="reading" id="statContributions">2,594</span>
+            <span class="reading-caption">Contributions recorded across commits and repositories</span>
+          </div>
+
+          <dl class="telemetry-metrics">
+            <div class="telemetry-cell">
+              <dt>Public repos</dt>
+              <dd id="statRepos">79</dd>
+            </div>
+            <div class="telemetry-cell">
+              <dt>Live deployments</dt>
+              <dd id="statDeployed">18</dd>
+            </div>
+            <div class="telemetry-cell">
+              <dt>Followers</dt>
+              <dd id="statFollowers">2</dd>
+            </div>
+          </dl>
+
+          <div class="telemetry-langs">
+            <div class="langs-header">
+              <strong>Primary languages</strong>
+              <span class="telemetry-source" id="syncTimestamp">2026-12-07</span>
+            </div>
+            <ul class="lang-list" id="topLangsList">
+              <li class="lang-item"><span>JavaScript</span><span class="lang-count">24</span></li>
+              <li class="lang-item"><span>HTML</span><span class="lang-count">11</span></li>
+              <li class="lang-item"><span>Python</span><span class="lang-count">10</span></li>
+              <li class="lang-item"><span>TypeScript</span><span class="lang-count">3</span></li>
+              <li class="lang-item"><span>C</span><span class="lang-count">2</span></li>
+              <li class="lang-item"><span>Svelte</span><span class="lang-count">1</span></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section-featured" id="featured" aria-labelledby="featured-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="featured-heading">Flagship deployed systems</h2>
+          <p class="lead">Production utilities, proxies, and extensions shipped on GitHub.</p>
         </div>
 
-      </form>
+        <div class="bento-panels">
+          <article class="bento-tile bento-tile--lead">
+            <div>
+              <div class="tile-top">
+                <h3>duckai-api</h3>
+                <span class="tile-meta"><span>Python</span><span>8 stars</span></span>
+              </div>
+              <p class="tile-desc">Production-hardened OpenAI-compatible API proxy and web interface for Duck.ai with streaming SSE support.</p>
+            </div>
+            <div class="tile-foot">
+              <div class="chip-row">
+                <span class="chip chip--instrument">FastAPI</span>
+                <span class="chip">OpenAI SSE</span>
+              </div>
+              <div class="tile-links">
+                <a class="text-link" href="https://pavnxet.github.io/duckai-api/" target="_blank" rel="noopener noreferrer">Open live</a>
+                <a class="text-link" href="https://github.com/pavnxet/duckai-api" target="_blank" rel="noopener noreferrer">Source</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="bento-tile bento-tile--side">
+            <div>
+              <div class="tile-top">
+                <h3>ClearLink-PDF</h3>
+                <span class="tile-meta"><span>HTML</span><span>2026-12-05</span></span>
+              </div>
+              <p class="tile-desc">Client-side PDF cleaner using triple-sweep logic to strip hyperlinks and embedded tracking metadata.</p>
+            </div>
+            <div class="tile-foot">
+              <div class="chip-row">
+                <span class="chip chip--instrument">Client-side</span>
+                <span class="chip">PDF utility</span>
+              </div>
+              <div class="tile-links">
+                <a class="text-link" href="https://pavnxet.github.io/ClearLink-PDF/" target="_blank" rel="noopener noreferrer">Open live</a>
+                <a class="text-link" href="https://github.com/pavnxet/ClearLink-PDF" target="_blank" rel="noopener noreferrer">Source</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="bento-tile bento-tile--third">
+            <div>
+              <div class="tile-top">
+                <h3>freerammer</h3>
+                <span class="tile-meta"><span>JavaScript</span><span>59 locales</span></span>
+              </div>
+              <p class="tile-desc">Manifest V3 Chrome extension combining tab suspension, memory saving, and ad blocking with zero tracking.</p>
+            </div>
+            <div class="tile-foot">
+              <div class="chip-row">
+                <span class="chip chip--person">Manifest V3</span>
+              </div>
+              <div class="tile-links">
+                <a class="text-link" href="https://pavnxet.github.io/freerammer/" target="_blank" rel="noopener noreferrer">Open live</a>
+                <a class="text-link" href="https://github.com/pavnxet/freerammer" target="_blank" rel="noopener noreferrer">Source</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="bento-tile bento-tile--third">
+            <div>
+              <div class="tile-top">
+                <h3>alfi</h3>
+                <span class="tile-meta"><span>Python</span><span>Non-root ADB</span></span>
+              </div>
+              <p class="tile-desc">Safe Android lag fixer, OEM telemetry debloater, and malware auditor via ADB without root access.</p>
+            </div>
+            <div class="tile-foot">
+              <div class="chip-row">
+                <span class="chip chip--instrument">Android ADB</span>
+              </div>
+              <div class="tile-links">
+                <a class="text-link" href="https://github.com/pavnxet/alfi" target="_blank" rel="noopener noreferrer">Source</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="bento-tile bento-tile--third">
+            <div>
+              <div class="tile-top">
+                <h3>Mimocode-ponytail</h3>
+                <span class="tile-meta"><span>Python</span><span>4 stars</span></span>
+              </div>
+              <p class="tile-desc">Minimalist rules and skills for AI coding agents enforcing YAGNI, standard libraries, and compact diffs.</p>
+            </div>
+            <div class="tile-foot">
+              <div class="chip-row">
+                <span class="chip chip--person">Agent rules</span>
+              </div>
+              <div class="tile-links">
+                <a class="text-link" href="https://pavnxet.github.io/Mimocode-ponytail/" target="_blank" rel="noopener noreferrer">Open live</a>
+                <a class="text-link" href="https://github.com/pavnxet/Mimocode-ponytail" target="_blank" rel="noopener noreferrer">Source</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-index" id="index" aria-labelledby="index-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="index-heading">Repositories and bookmarks</h2>
+          <p class="lead">Filter live GitHub repositories or manage your local bookmark collection.</p>
+        </div>
+
+        <div class="index-controls">
+          <div class="filter-tabs" role="tablist" aria-label="Filter projects by category">
+            <button type="button" class="filter-tab" role="tab" aria-selected="true" data-filter="all">All</button>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="deployed" tabindex="-1">Live web apps</button>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="extensions" tabindex="-1">Extensions and bots</button>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="python" tabindex="-1">Python and CLI</button>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="bookmarks" tabindex="-1">My bookmarks</button>
+          </div>
+
+          <div class="index-actions">
+            <span class="index-count" id="indexCount" role="status">0 items</span>
+            <button type="button" class="btn btn--quiet" id="btnSync">
+              <svg class="btn-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v2.6h-2.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Sync GitHub</span>
+            </button>
+            <button type="button" class="btn btn--quiet" id="btnExport">
+              <svg class="btn-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M8 2.5v7.5m0 0-3-3m3 3 3-3M3 12.5h10" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Export</span>
+            </button>
+            <label class="btn btn--quiet" for="importFile" tabindex="0">
+              <svg class="btn-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M8 10V2.5m0 0-3 3m3-3 3 3M3 12.5h10" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Import</span>
+            </label>
+            <input type="file" id="importFile" accept="application/json" hidden />
+          </div>
+        </div>
+
+        <div class="main-content" id="mainContent">
+          <div id="projectsGrid" class="projects-grid"></div>
+          <div id="emptyState" class="empty-state">
+            <h3>No matching projects</h3>
+            <p>Clear your search filter or add a custom bookmark to save your own deployed link.</p>
+          </div>
+          <div class="index-more-wrap" id="showMoreWrap" hidden>
+            <button type="button" class="btn btn--quiet" id="btnShowAll">Show all items</button>
+          </div>
+          <p class="index-status-note" id="indexSummary" role="status" aria-live="polite">Showing repositories and local bookmarks</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-trail" id="timeline" aria-labelledby="timeline-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="timeline-heading">Recent ship trail</h2>
+          <p class="lead">Recent repository releases and updates across the account.</p>
+        </div>
+
+        <ol class="trail-list">
+          <li class="trail-entry">
+            <time class="trail-date" datetime="2026-12-07">2026-12-07</time>
+            <a class="trail-repo" href="https://github.com/pavnxet/duckai-api" target="_blank" rel="noopener noreferrer">duckai-api</a>
+            <span class="trail-note">Updated OpenAI-compatible SSE proxy and web interface for Duck.ai models.</span>
+          </li>
+          <li class="trail-entry">
+            <time class="trail-date" datetime="2026-12-05">2026-12-05</time>
+            <a class="trail-repo" href="https://github.com/pavnxet/ClearLink-PDF" target="_blank" rel="noopener noreferrer">ClearLink-PDF</a>
+            <span class="trail-note">Published browser-side PDF link and metadata stripper to GitHub Pages.</span>
+          </li>
+          <li class="trail-entry">
+            <time class="trail-date" datetime="2026-12-03">2026-12-03</time>
+            <a class="trail-repo" href="https://github.com/pavnxet/alfi" target="_blank" rel="noopener noreferrer">alfi</a>
+            <span class="trail-note">Added non-root ADB telemetry debloating and malware inspection checks.</span>
+          </li>
+          <li class="trail-entry">
+            <time class="trail-date" datetime="2026-11-30">2026-11-30</time>
+            <a class="trail-repo" href="https://github.com/pavnxet/n8n-automation-hub" target="_blank" rel="noopener noreferrer">n8n-automation-hub</a>
+            <span class="trail-note">Indexed 531 built-in n8n nodes with MCP server tooling and schema registry.</span>
+          </li>
+          <li class="trail-entry">
+            <time class="trail-date" datetime="2026-11-14">2026-11-14</time>
+            <a class="trail-repo" href="https://github.com/pavnxet/learnings-for-agents" target="_blank" rel="noopener noreferrer">learnings-for-agents</a>
+            <span class="trail-note">Shipped tiered persistent memory template and secret guardrails for coding agents.</span>
+          </li>
+          <li class="trail-entry">
+            <time class="trail-date" datetime="2026-11-04">2026-11-04</time>
+            <a class="trail-repo" href="https://github.com/pavnxet/freerammer" target="_blank" rel="noopener noreferrer">freerammer</a>
+            <span class="trail-note">Released Manifest V3 tab suspender and ad blocker across 59 locales.</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-mast">
+      <div class="footer-wordmark">pavnxet</div>
+
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h3>Account</h3>
+          <ul>
+            <li><a href="https://github.com/pavnxet" target="_blank" rel="noopener noreferrer">GitHub profile</a></li>
+            <li><a href="https://pavnxet.github.io/pavnxet/" target="_blank" rel="noopener noreferrer">Live developer hub</a></li>
+            <li><a href="https://buymeacoffee.com/pavnxet" target="_blank" rel="noopener noreferrer">Buy me a coffee</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Live web tools</h3>
+          <ul>
+            <li><a href="https://pavnxet.github.io/duckai-api/" target="_blank" rel="noopener noreferrer">duckai-api</a></li>
+            <li><a href="https://pavnxet.github.io/ClearLink-PDF/" target="_blank" rel="noopener noreferrer">ClearLink-PDF</a></li>
+            <li><a href="https://pavnxet.github.io/freerammer/" target="_blank" rel="noopener noreferrer">freerammer</a></li>
+            <li><a href="https://pavnxet.github.io/bilingual-exam-stitcher/" target="_blank" rel="noopener noreferrer">bilingual-exam-stitcher</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Navigation</h3>
+          <ul>
+            <li><a href="#featured">Featured systems</a></li>
+            <li><a href="#index">Repository index</a></li>
+            <li><a href="#timeline">Recent ship trail</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="footer-colophon">Pavneet Singh (@pavnxet). Public repository metrics synced via api.github.com; custom bookmarks stored locally in your browser.</p>
     </div>
+  </footer>
+
+  <div id="modalBackdrop" class="modal-backdrop" aria-hidden="true"></div>
+
+  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-header">
+      <h2 id="modalTitle">Add bookmark</h2>
+      <button type="button" class="btn-close" id="btnClose" aria-label="Close dialog">
+        <svg class="btn-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="m4 4 8 8M12 4l-8 8" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+
+    <form id="projectForm" novalidate>
+      <div class="form-group">
+        <label for="projectName">Project Name <span class="required">*</span></label>
+        <input type="text" id="projectName" placeholder="ClearLink PDF" autocomplete="off" required />
+      </div>
+
+      <div class="form-group">
+        <label for="projectUrl">URL <span class="required">*</span></label>
+        <input type="url" id="projectUrl" placeholder="https://example.com/project" required />
+      </div>
+
+      <div class="form-group">
+        <label for="projectDesc">Description <span class="hint">(optional)</span></label>
+        <textarea id="projectDesc" placeholder="What does this project do?" rows="2"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="projectTags">Tags <span class="hint">(comma-separated, optional)</span></label>
+        <input type="text" id="projectTags" placeholder="python, utility, web" autocomplete="off" />
+      </div>
+
+      <div class="form-group">
+        <label>Icon</label>
+        <div class="icon-row">
+          <div class="icon-preview" id="iconPreview">
+            <span class="icon-placeholder" id="iconPlaceholder" aria-hidden="true">
+              <svg class="btn-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="11" height="11" rx="2" />
+                <circle cx="6" cy="6" r="1" />
+                <path d="m3.5 11.5 3-3 2.5 2.5 2-2 1.5 2.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <img id="previewImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52' viewBox='0 0 52 52'%3E%3C/svg%3E" width="52" height="52" alt="Bookmark icon preview" />
+          </div>
+          <div class="icon-controls">
+            <button type="button" class="btn btn--quiet" id="btnFetchIcon">Auto-fetch</button>
+            <label class="btn btn--quiet" for="iconUpload" tabindex="0">Upload image</label>
+            <input type="file" id="iconUpload" accept="image/*" hidden />
+            <button type="button" class="btn btn--quiet" id="btnClearIcon">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn--quiet" id="btnCancel">Cancel</button>
+        <button type="submit" class="btn btn--primary" id="btnSave">Save bookmark</button>
+      </div>
+    </form>
   </div>
 
   <script src="app.js"></script>
